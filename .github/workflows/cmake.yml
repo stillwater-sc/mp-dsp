@@ -101,7 +101,10 @@ jobs:
       - name: Install RISC-V GCC toolchain and QEMU
         run: |
           sudo apt-get update
-          sudo apt-get install -y gcc-riscv64-linux-gnu g++-riscv64-linux-gnu qemu-user-static
+          # qemu-user ships statically linked binaries since QEMU 9.1 and replaces
+          # qemu-user-static, which Ubuntu 26.04 (ubuntu-latest) no longer carries.
+          # The emulator is qemu-riscv64; the toolchain file finds either name.
+          sudo apt-get install -y gcc-riscv64-linux-gnu g++-riscv64-linux-gnu qemu-user
 
       - name: Configure CMake (RISC-V 64 cross-compile)
         run: >
