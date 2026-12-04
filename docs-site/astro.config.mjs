@@ -21,7 +21,7 @@ export default defineConfig({
         { icon: 'github', label: 'GitHub', href: 'https://github.com/stillwater-sc/mp-dsp' },
       ],
       editLink: {
-        baseUrl: 'https://github.com/stillwater-sc/mp-dsp/edit/main/docs-site/',
+        baseUrl: 'https://github.com/stillwater-sc/mp-dsp/edit/main/docs/',
       },
       sidebar: [
         {

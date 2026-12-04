@@ -121,3 +121,45 @@ that `SimpleFilter` and generic algorithms rely on.
 - Signal containers: `mtl::vec::dense_vector<T>`, not `std::vector<T>`
 - Fixed-size storage: `std::array<T, N>`, not `std::vector`
 - Denormal prevention: traits-aware via `DenormalPrevention<T>` (no-op for posits)
+
+## Documentation Site Architecture
+
+The docs site (`docs-site/`) is an Astro/Starlight site deployed to GitHub Pages
+at https://stillwater-sc.github.io/mp-dsp/ (`.github/workflows/docs.yml`).
+
+**CRITICAL RULE: `docs-site/src/content/docs/` is 100% GENERATED — NEVER write or edit files there.**
+
+All documentation content lives in `docs/`:
+
+- `docs/site/` — Starlight-specific MDX pages (the splash landing page `index.mdx`)
+- `docs/<section>/` — one directory per sidebar section: `getting-started/`,
+  `fundamentals/`, `conditioning/`, `windows/`, `spectral/`, `image/`, `filter/`,
+  `multirate/`, `acquisition/`, `sdr/`, `instrument/`, `analysis/`, `probe/`,
+  `transfer-function/`, `estimation/`, `mixed-precision/`, `api/`
+- `docs/img/` — Images (copied to `docs-site/public/img/`)
+- `docs/designs/`, `docs/plans/`, `docs/sessions/`, `docs/assessments/`,
+  `docs/topics/` and the top-level `docs/*.md` are repo-only and not published
+
+The build pipeline (`npm run build` in `docs-site/`):
+1. `sync-content.mjs` wipes `src/content/docs/` entirely
+2. Copies `docs/site/*.mdx` verbatim (already have frontmatter; an `editUrl` is added)
+3. Transforms the `docs/**/*.md` files listed in `FILE_MAP` → adds YAML frontmatter
+   (`title` from the H1, `editUrl` pointing at the `docs/` source), rewrites links/images
+4. Copies `docs/img/` → `public/img/`
+5. Astro builds the static site from the generated content
+
+To add a new doc page:
+1. Write the `.md` file in `docs/<section>/` (pure markdown, H1 heading, no frontmatter)
+2. Link to other pages by their relative `.md` path (e.g. `[CIC](../acquisition/cic.md#anchor)`),
+   which works on GitHub and is rewritten to the site URL; never write site URLs like `./cic/`
+3. Add the mapping to `FILE_MAP` in `docs-site/sync-content.mjs`
+4. If it's a new sidebar section, add to `sidebar` in `docs-site/astro.config.mjs`
+   (sections use `autogenerate`, so pages within a section sort by file name)
+
+KaTeX math (`$…$`, `$$…$$`) is rendered by remark-math/rehype-katex and passes
+through the sync untouched.
+
+```bash
+# Preview locally
+cd docs-site && npm install && npm run dev
+```
