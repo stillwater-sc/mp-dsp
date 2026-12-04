@@ -24,10 +24,15 @@
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync, cpSync, rmSync } from 'fs';
 import { dirname, join, posix } from 'path';
+import { fileURLToPath } from 'url';
 
-const REPO = join(import.meta.dirname, '..');
+// This script's directory (docs-site/). import.meta.dirname needs Node 20.11+,
+// while Astro 5 still supports Node 18.20.8, so derive it from the module URL.
+const HERE = dirname(fileURLToPath(import.meta.url));
+
+const REPO = join(HERE, '..');
 const DOCS = join(REPO, 'docs');
-const OUT  = join(import.meta.dirname, 'src', 'content', 'docs');
+const OUT  = join(HERE, 'src', 'content', 'docs');
 const BASE = '/mp-dsp';  // Astro base path
 
 // Starlight builds each page's "Edit page" link from editLink.baseUrl plus the
@@ -267,7 +272,7 @@ function copySitePage(srcPath, destRelative, editPath) {
 // ── Main ──────────────────────────────────────────────────────────
 
 // Clear stale Astro data store cache
-const astroCache = join(import.meta.dirname, 'node_modules', '.astro');
+const astroCache = join(HERE, 'node_modules', '.astro');
 if (existsSync(astroCache)) {
   rmSync(astroCache, { recursive: true });
 }
@@ -299,7 +304,7 @@ for (const [src, dest] of Object.entries(ROOT_FILE_MAP)) {
 }
 
 // 4. Copy images to public/ (served as static assets at /mp-dsp/img/)
-const PUB = join(import.meta.dirname, 'public');
+const PUB = join(HERE, 'public');
 const imgSrc = join(DOCS, 'img');
 const imgDest = join(PUB, 'img');
 if (existsSync(imgSrc)) {
