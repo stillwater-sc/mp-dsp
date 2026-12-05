@@ -1,5 +1,17 @@
 @PACKAGE_INIT@
 
+# Universal and MTL5 are header-only. A dependency the build found as an
+# installed package is linked to sw::dsp as universal::universal or
+# MTL5::mtl5, so the consumer has to find that package too. A dependency the
+# build fetched headers-only is not in the export, and its flag below is FALSE.
+include(CMakeFindDependencyMacro)
+if(@DSP_DEPENDS_ON_UNIVERSAL_PACKAGE@)
+	find_dependency(universal CONFIG)
+endif()
+if(@DSP_DEPENDS_ON_MTL5_PACKAGE@)
+	find_dependency(MTL5 CONFIG)
+endif()
+
 include("${CMAKE_CURRENT_LIST_DIR}/dspTargets.cmake")
 
 check_required_components(dsp)
